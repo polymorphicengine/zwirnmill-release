@@ -6,6 +6,11 @@ on:
       - "*.*.*.*"
       - "*.*.*.*-nightly"
   workflow_dispatch:
+    inputs:
+        tag:
+          description: 'Tag to build and release'
+          required: true
+          type: string
 
 jobs:
   build:
@@ -281,11 +286,12 @@ jobs:
       env:
         NO_STRIP: 1
         OUTPUT: build/${{ matrix.name }}
+        APPIMAGE_EXTRACT_AND_RUN: 1
       run: |
         strip --strip-unneeded "$bin_path"
     
         echo '<svg xmlns="http://w3.org" width="256" height="256"><rect width="256" height="256" fill="#222"/></svg>' > zwirnmill.svg
-        linuxdeploy \
+        linuxdeploy-x86_64.AppImage \
           --appdir AppDir \
           --executable "$bin_path" \
           --icon-file zwirnmill.svg \
