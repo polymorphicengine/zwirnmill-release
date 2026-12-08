@@ -215,6 +215,7 @@ jobs:
         echo "  extra-lib-dirs: $WIN_PATH\\doux-ffi\\target\\x86_64-pc-windows-gnu\\release" >> cabal.project.local
         echo "" >> cabal.project.local
         echo "package sdl2" >> cabal.project.local
+        echo "  hsc2hs-options: --lflag=-lssp" >> cabal.project.local
         echo "  ghc-options: -optl-lssp" >> cabal.project.local
         
         cat cabal.project.local
