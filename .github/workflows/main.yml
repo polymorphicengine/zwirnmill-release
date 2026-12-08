@@ -74,23 +74,24 @@ jobs:
       if: matrix.is_mac
       run: brew install sdl2 pkg-config
 
-    - name: (Windows) Setup MSYS2 & Install SDL2
+    - name: Setup MSYS2 & Install SDL2 (Windows)
       if: matrix.is_windows
       uses: msys2/setup-msys2@v2
       with:
-        msystem: CLANG64
+        msystem: UCRT64
         install: >-
-          mingw-w64-clang-x86_64-SDL2
-          mingw-w64-clang-x86_64-pkgconf
-    
-    - name: (Windows) Configure SDL2 paths for Cabal
-      if:  matrix.is_windows
+          mingw-w64-ucrt-x86_64-SDL2
+          mingw-w64-ucrt-x86_64-pkgconf
+
+    - name: Configure SDL2 paths for Cabal (Windows)
+      if: matrix.is_windows
       shell: msys2 {0}
       run: |
-        echo "$(cygpath -w /clang64/bin)" >> $GITHUB_PATH
-        echo "PKG_CONFIG_PATH=$(cygpath -w /clang64/lib/pkgconfig)" >> $GITHUB_ENV
-        echo "PKG_CONFIG_SYSTEM_INCLUDE_PATH=$(cygpath -w /clang64/include)" >> $GITHUB_ENV
-        echo "PKG_CONFIG_SYSTEM_LIBRARY_PATH=$(cygpath -w /clang64/lib)" >> $GITHUB_ENV
+        echo "$(cygpath -w /ucrt64/bin)" >> $GITHUB_PATH
+        echo "PKG_CONFIG_PATH=$(cygpath -w /ucrt64/lib/pkgconfig)" >> $GITHUB_ENV
+        echo "PKG_CONFIG_SYSTEM_INCLUDE_PATH=$(cygpath -w /ucrt64/include)" >> $GITHUB_ENV
+        echo "PKG_CONFIG_SYSTEM_LIBRARY_PATH=$(cygpath -w /ucrt64/lib)" >> $GITHUB_ENV
+
 
     - name: (Windows) Install Rust GNU Target
       if: ${{ matrix.is_windows }}
@@ -204,7 +205,10 @@ jobs:
     
         echo "package haskell-doux" >> cabal.project.local
         echo "  extra-lib-dirs: $WIN_PATH\\doux-ffi\\target\\x86_64-pc-windows-gnu\\release" >> cabal.project.local
-    
+        echo "" >> cabal.project.local
+        echo "package sdl2" >> cabal.project.local
+        echo "  ghc-options: -optl-lssp" >> cabal.project.local
+        
         cat cabal.project.local
 
     - name: Update cabal cache
