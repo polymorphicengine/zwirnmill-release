@@ -62,8 +62,11 @@ jobs:
            git clone https://codeberg.org/uzu/zwirn
 
     - name: If nightly release, checkout dev branch
-      if: contains(github.ref_name, 'nightly')
-      run: cd zwirn && git checkout dev
+      if: contains(inputs.tag || github.ref_name, 'nightly')
+      run: |
+        cd zwirn
+        git fetch origin dev
+        git checkout -B dev origin/dev
 
     - name: Set up Rust
       uses: dtolnay/rust-toolchain@stable
@@ -298,7 +301,8 @@ jobs:
           --create-desktop-file \
           --output appimage
             
-    - name: Release
+    - name: Create Release
       uses: softprops/action-gh-release@v2
       with:
-        files: build/${{ matrix.name }}
+        tag_name: ${{ inputs.tag || github.ref_name }}
+        files: output/*
