@@ -210,6 +210,16 @@ jobs:
     - name: Update cabal cache
       run: cabal update  
       shell: bash
+
+    - name: Patch dear-imgui-impl headers
+      shell: bash
+      run: |
+        cd zwirn
+        cabal unpack dear-imgui-impl-opengl3-1.0.0 dear-imgui-impl-sdl2-1.0.0
+        find dear-imgui-impl-opengl3-1.0.0 dear-imgui-impl-sdl2-1.0.0 -type f \( -name "*.h" -o -name "*.hsc" -o -name "*.hs" \) \
+          -exec sed -i.bak 's/"dcimgui\.h"/"dcimgui_nodefaultargfunctions.h"/g' {} +
+        printf "\npackages: . ./dear-imgui-impl-opengl3-1.0.0 ./dear-imgui-impl-sdl2-1.0.0\n" >> cabal.project
+
           
     - name: Dry run of build
       run: cd zwirn && cabal build zwirnmill --dry-run --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
