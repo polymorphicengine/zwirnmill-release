@@ -74,22 +74,19 @@ jobs:
       if: matrix.is_mac
       run: brew install sdl2 pkg-config
 
-    - name: (Windows) Setup MSYS2 & Install SDL2
-      if: matrix.is_windows
-      uses: msys2/setup-msys2@v2
-      with:
-        msystem: UCRT64
-        install: >-
-          mingw-w64-ucrt-x86_64-SDL2
-          mingw-w64-ucrt-x86_64-pkgconf
-
-    - name: (Windows) Configure SDL2 paths for Cabal (Windows)
+    - name: (Windows) Install SDL2 and pkg-config via GHCup MSYS2 
       if: matrix.is_windows
       shell: pwsh
       run: |
-        echo "D:\a\_temp\setup-msys2\ucrt64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-        echo "PKG_CONFIG_PATH=D:\a\_temp\setup-msys2\ucrt64\lib\pkgconfig" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-            
+        $msysDir = "C:\ghcup\msys64"
+        & "$msysDir\usr\bin\pacman.exe" -S --noconfirm --needed `
+        mingw-w64-ucrt-x86_64-SDL2 `
+        mingw-w64-ucrt-x86_64-pkgconf
+          
+        $ucrtBin = "$msysDir\ucrt64\bin"
+        Copy-Item "$ucrtBin\pkgconf.exe" "$ucrtBin\pkg-config.exe" -Force
+        echo $ucrtBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
     - name: (Windows) Install Rust GNU Target
       if: ${{ matrix.is_windows }}
       run: rustup target add x86_64-pc-windows-gnu
