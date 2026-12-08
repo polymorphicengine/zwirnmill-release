@@ -22,7 +22,7 @@ jobs:
         include:
           - os: ubuntu-22.04
             arch: x86_64
-            name: zwirnmill-${{ github.ref_name }}-x86_64-linux
+            name: zwirnmill-${{ github.ref_name }}.AppImage
             is_linux: true
 
           - os: windows-latest
@@ -261,14 +261,37 @@ jobs:
       shell: bash
       run: mkdir build
 
-    - name: move executable
+    - name: (MacOs & Windows) move executable
+      if: matrix.is_mac || matrix.is_windows
       shell: bash
       run: mv "$bin_path" build/${{ matrix.name }}
         
-    - name: strip executable
-      if: matrix.is_linux || matrix.is_mac
+    - name: (MacOS) strip executable
+      if: matrix.is_mac
       run: cd build && strip ${{ matrix.name }}
-        
+
+    - name: (Linux) Install linuxdeploy
+      if: matrix.is_linux
+      uses: miurahr/install-linuxdeploy-action@v1.8.0
+      with:
+        plugins: appimage
+
+    - name: (Linux) Strip and Package as AppImage
+      if: matrix.is_linux
+      env:
+        NO_STRIP: 1
+        OUTPUT: build/${{ matrix.name }}
+      run: |
+        strip --strip-unneeded "$bin_path"
+    
+        echo '<svg xmlns="http://w3.org" width="256" height="256"><rect width="256" height="256" fill="#222"/></svg>' > zwirnmill.svg
+        linuxdeploy \
+          --appdir AppDir \
+          --executable "$bin_path" \
+          --icon-file zwirnmill.svg \
+          --create-desktop-file \
+          --output appimage
+            
     - name: Release
       uses: softprops/action-gh-release@v2
       with:
