@@ -203,15 +203,25 @@ jobs:
         echo "   ." >> cabal.project.local
         echo "   $WIN_PATH" >> cabal.project.local
         echo "" >> cabal.project.local
-
-        echo "package dear-imgui-raw" >> cabal.project.local
-        echo "  ghc-options: -optl-lc++" >> cabal.project.local
-    
+        
         echo "package haskell-doux" >> cabal.project.local
         echo "  extra-lib-dirs: $WIN_PATH\\doux-ffi\\target\\x86_64-pc-windows-gnu\\release" >> cabal.project.local
         echo "" >> cabal.project.local
         
         cat cabal.project.local
+
+    - name: (Windows) Expose C++ runtime DLL for Template Haskell
+      if: matrix.is_windows
+      shell: pwsh
+      run: |
+        $mingwBin = "C:\ghcup\ghc\9.12.2\mingw\bin"
+        if (Test-Path "$mingwBin\libstdc++-6.dll") {
+          Copy-Item "$mingwBin\libstdc++-6.dll" "$mingwBin\libstdc++.dll" -Force
+        } elseif (Test-Path "$mingwBin\libc++.dll") {
+          Copy-Item "$mingwBin\libc++.dll" "$mingwBin\libstdc++.dll" -Force
+        }
+        echo $mingwBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
 
     - name: Update cabal cache
       run: cabal update  
