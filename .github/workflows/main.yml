@@ -27,22 +27,22 @@ jobs:
         include:
           - os: ubuntu-22.04
             arch: x86_64
-            name: zwirnmill-${{ github.ref_name }}.AppImage
+            name: zwirnmill-${{ inputs.tag || github.ref_name }}.AppImage
             is_linux: true
 
           - os: windows-latest
             arch: x86_64
-            name: zwirnmill-${{ github.ref_name }}-x86_64-windows.exe
+            name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-windows.exe
             is_windows: true
 
           - os: macOS-15-intel
             arch: x86_64
-            name: zwirnmill-${{ github.ref_name }}-x86_64-macos
+            name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-macos
             is_mac: true
 
           - os: macOS-latest
             arch: arm64
-            name: zwirnmill-${{ github.ref_name }}-arm64-macos
+            name: zwirnmill-${{ inputs.tag || github.ref_name }}-arm64-macos
             is_mac: true
 
     steps:
@@ -173,7 +173,7 @@ jobs:
       shell: bash
       run: |
         cd zwirn
-        rm cabal.project.local
+        rm -f cabal.project.local
         TARGET_PATH="${{ github.workspace }}/haskell-doux"
     
         echo "ignore-project: False" > cabal.project.local
@@ -197,7 +197,7 @@ jobs:
       shell: bash
       run: |
         cd zwirn
-        rm cabal.project.local
+        rm -f cabal.project.local
         RAW_PATH="${{ github.workspace }}/haskell-doux"
         WIN_PATH=$(echo "$RAW_PATH" | sed 's/\//\\/g')
       
@@ -216,7 +216,7 @@ jobs:
         echo "  extra-lib-dirs: $WIN_PATH\\doux-ffi\\target\\x86_64-pc-windows-gnu\\release" >> cabal.project.local
         echo "" >> cabal.project.local
         echo "package sdl2" >> cabal.project.local
-        echo "  hsc2hs-options: --lflag=-lssp" >> cabal.project.local
+        echo "  extra-libraries: ssp" >> cabal.project.local
         echo "  ghc-options: -optl-lssp" >> cabal.project.local
         
         cat cabal.project.local
