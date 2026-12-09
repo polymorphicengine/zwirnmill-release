@@ -82,25 +82,18 @@ jobs:
       if: matrix.is_mac
       run: brew install sdl2 pkg-config
 
-    - name: (Windows) Setup MSYS2 & Install SDL2
-      if: matrix.is_windows
-      uses: msys2/setup-msys2@v2
-      with:
-        msystem: UCRT64
-        install: >-
-          mingw-w64-ucrt-x86_64-SDL2
-          mingw-w64-ucrt-x86_64-pkgconf
-          mingw-w64-ucrt-x86_64-gcc
-
-    - name: (Windows) Configure SDL2 paths for Cabal
-      if: matrix.is_windows
-      shell: msys2 {0}
+    - name: (Windows) Install SDL2 via MSYS2
+      shell: pwsh
       run: |
-        echo "$(cygpath -w /ucrt64/bin)" >> $GITHUB_PATH
-        echo "PKG_CONFIG_PATH=$(cygpath -w /ucrt64/lib/pkgconfig)" >> $GITHUB_ENV
-        echo "PKG_CONFIG_SYSTEM_INCLUDE_PATH=$(cygpath -w /ucrt64/include)" >> $GITHUB_ENV
-        echo "PKG_CONFIG_SYSTEM_LIBRARY_PATH=$(cygpath -w /ucrt64/lib)" >> $GITHUB_ENV
+        C:\msys64\usr\bin\pacman.exe -S --noconfirm `
+          mingw-w64-x86_64-SDL2 `
+          mingw-w64-x86_64-pkgconf
 
+    - name: (Windows) Set up paths for pkg-config / GHC
+      shell: pwsh
+      run: |
+        echo "C:\msys64\mingw64\bin" >> $env:GITHUB_PATH
+        echo "PKG_CONFIG_PATH=C:\msys64\mingw64\lib\pkgconfig" >> $env:GITHUB_ENV
 
     - name: (Windows) Install Rust GNU Target
       if: ${{ matrix.is_windows }}
@@ -215,12 +208,6 @@ jobs:
         echo "package haskell-doux" >> cabal.project.local
         echo "  extra-lib-dirs: $WIN_PATH\\doux-ffi\\target\\x86_64-pc-windows-gnu\\release" >> cabal.project.local
         echo "" >> cabal.project.local
-        
-        echo "program-options" >> cabal.project.local
-        echo "  hsc2hs-options: --lflag=-lssp" >> cabal.project.local
-        echo "" >> cabal.project.local
-        echo "package sdl2" >> cabal.project.local
-        echo "  ghc-options: -optl-lssp" >> cabal.project.local
         
         cat cabal.project.local
 
