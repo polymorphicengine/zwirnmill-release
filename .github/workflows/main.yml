@@ -123,6 +123,15 @@ jobs:
         which pkg-config
         pkg-config --modversion sdl2
 
+    - name: Inspect stdc++ files (Windows)
+      if: matrix.is_windows
+      shell: bash
+      run: |
+        echo "--- msys ucrt64/lib"; ls "$MSYS_UCRT/lib" | grep -i stdc || echo none
+        echo "--- shim"; ls "$MSYS_SHIM"
+        echo "--- ghc mingw"; find /c/ghcup/ghc/9.12.2/mingw -iname '*stdc*' || true
+        echo "--- deps"; objdump -p "$MSYS_SHIM/libstdc++-6.dll" | grep "DLL Name"
+
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
       run: rustup target add x86_64-pc-windows-gnu
@@ -257,7 +266,7 @@ jobs:
         printf "\npackages: . ./dear-imgui-impl-opengl3-1.0.0 ./dear-imgui-impl-sdl2-1.0.0\n" >> cabal.project
 
     - name: Dry run of build
-      run: cd zwirn && cabal build zwirnmill --dry-run --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields -fexternal-interpreter'
+      run: cd zwirn && cabal build zwirnmill --dry-run --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
 
     - name: Restore cached dependencies
       uses: actions/cache/restore@v6
@@ -271,7 +280,7 @@ jobs:
 
     - name: Install dependencies
       if: steps.cache.outputs.cache-hit != 'true'
-      run: cd zwirn && cabal build zwirnmill --only-dependencies --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields -fexternal-interpreter'
+      run: cd zwirn && cabal build zwirnmill --only-dependencies --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
 
     - name: Save cached dependencies
       uses: actions/cache/save@v6
@@ -284,7 +293,7 @@ jobs:
       shell: bash
 
       run: |
-        cd zwirn && cabal build zwirnmill --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields -fexternal-interpreter'
+        cd zwirn && cabal build zwirnmill --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
       
     - name: set build location to var
       shell: bash
