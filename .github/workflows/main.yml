@@ -93,7 +93,7 @@ jobs:
           mingw-w64-ucrt-x86_64-pkgconf
           mingw-w64-ucrt-x86_64-gcc
     
-    - name: (Windows) Expose pkg-config and C++ runtime
+    - name: (Windows) Expose pkg-config
       if: matrix.is_windows
       shell: bash
       run: |
@@ -109,30 +109,17 @@ jobs:
           cp "$src/pkgconf.exe" "$shim/pkg-config.exe"
         fi
         cp "$src"/libpkgconf*.dll "$shim/"
-        cp "$src/libstdc++-6.dll" "$src/libgcc_s_seh-1.dll" "$src/libwinpthread-1.dll" "$shim/"
-        cp "$src/SDL2.dll" "$shim/"
 
         echo "$(cygpath -w "$shim")" >> "$GITHUB_PATH"
-        echo "MSYS_SHIM=$(cygpath -m "$shim")" >> "$GITHUB_ENV"
         echo "MSYS_UCRT=$ucrt" >> "$GITHUB_ENV"
         echo "PKG_CONFIG_PATH=$ucrt/lib/pkgconfig" >> "$GITHUB_ENV"
     
-    - name: (Windows) Verify
+    - name: (Windows) Verify pkg-config
       if: matrix.is_windows
       shell: bash
       run: |
         which pkg-config
         pkg-config --modversion sdl2
-
-    - name: Inspect stdc++ files (Windows)
-      if: matrix.is_windows
-      shell: bash
-      run: |
-        ls "$MSYS_UCRT/lib" | grep -i stdc || echo none
-        echo "--- msys ucrt64/lib"; ls "$MSYS_UCRT/lib" | grep -i stdc || echo none
-        echo "--- shim"; ls "$MSYS_SHIM"
-        echo "--- ghc mingw"; find /c/ghcup/ghc/9.12.2/mingw -iname '*stdc*' || true
-        echo "--- deps"; objdump -p "$MSYS_SHIM/libstdc++-6.dll" | grep "DLL Name"
 
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
@@ -232,15 +219,12 @@ jobs:
         rm -f cabal.project.local
         RAW_PATH="${{ github.workspace }}/haskell-doux"
         WIN_PATH=$(echo "$RAW_PATH" | sed 's/\//\\/g')
-
-        : "${MSYS_UCRT:?MSYS_UCRT is not set}"
-        : "${MSYS_SHIM:?MSYS_SHIM is not set}"
       
         echo "ignore-project: False" > cabal.project.local
         echo "package *" >> cabal.project.local
         echo "  ghc-options: -split-sections" >> cabal.project.local
         echo "  gcc-options: -fdata-sections -ffunction-sections" >> cabal.project.local
-        echo "  extra-lib-dirs: $MSYS_SHIM, $MSYS_UCRT/lib" >> cabal.project.local
+        echo "  extra-lib-dirs: $MSYS_UCRT/lib" >> cabal.project.local
         echo "" >> cabal.project.local
     
         echo "packages:" >> cabal.project.local
