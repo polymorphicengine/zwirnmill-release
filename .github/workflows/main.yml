@@ -98,9 +98,10 @@ jobs:
       if: matrix.is_windows
       shell: bash
       run: |
-        root=$(cygpath -u '${{ steps.msys2.outputs.msys2-location }}')
-        echo "$(cygpath -w "$root/ucrt64/bin")" >> "$GITHUB_PATH"
-        echo "PKG_CONFIG_PATH=$(cygpath -m "$root/ucrt64/lib/pkgconfig")" >> "$GITHUB_ENV"
+        ucrt=$(cygpath -m "$RUNNER_TEMP/msys64/ucrt64")
+        test -d "$ucrt" || { echo "UCRT64 not found at $ucrt"; exit 1; }
+        echo "MSYS_UCRT=$ucrt" >> "$GITHUB_ENV"
+        echo "PKG_CONFIG_PATH=$ucrt/lib/pkgconfig" >> "$GITHUB_ENV"
     
     - name: Verify pkg-config (Windows)
       if: matrix.is_windows
@@ -212,9 +213,6 @@ jobs:
         echo "package *" >> cabal.project.local
         echo "  ghc-options: -split-sections" >> cabal.project.local
         echo "  gcc-options: -fdata-sections -ffunction-sections" >> cabal.project.local
-        echo "  extra-lib-dirs: $MSYS_ROOT/ucrt64/bin" >> cabal.project.local
-        echo "  extra-lib-dirs: $MSYS_ROOT/ucrt64/lib" >> cabal.project.local
-        echo "  extra-include-dirs: $MSYS_ROOT/ucrt64/include" >> cabal.project.local
         echo "" >> cabal.project.local
     
         echo "packages:" >> cabal.project.local
@@ -240,6 +238,12 @@ jobs:
         find dear-imgui-impl-opengl3-1.0.0 dear-imgui-impl-sdl2-1.0.0 -type f \( -name "*.h" -o -name "*.hsc" -o -name "*.hs" \) \
           -exec sed -i.bak 's/"dcimgui\.h"/"dcimgui_nodefaultargfunctions.h"/g' {} +
         printf "\npackages: . ./dear-imgui-impl-opengl3-1.0.0 ./dear-imgui-impl-sdl2-1.0.0\n" >> cabal.project
+
+    - name: Where are the C++ runtime DLLs? (Windows)
+      if: matrix.is_windows
+      shell: bash
+      run: |
+        find /c /d -name 'libstdc++-6.dll' -o -name 'libgcc_s_seh-1.dll' -o -name 'libwinpthread-1.dll' 2>/dev/null
     
     - name: Dry run of build
       run: cd zwirn && cabal build zwirnmill --dry-run --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
