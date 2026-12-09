@@ -92,6 +92,14 @@ jobs:
           mingw-w64-ucrt-x86_64-SDL2
           mingw-w64-ucrt-x86_64-pkgconf
 
+    - name: (Windows) Export PKG_CONFIG_PATH
+      if: matrix.is_windows
+      shell: msys2 {0}
+      run: |
+        echo "PKG_CONFIG_PATH=$(cygpath -w /ucrt64/lib/pkgconfig)" >> $GITHUB_ENV
+        echo "PKG_CONFIG_SYSTEM_INCLUDE_PATH=$(cygpath -w /ucrt64/include)" >> $GITHUB_ENV
+        echo "PKG_CONFIG_SYSTEM_LIBRARY_PATH=$(cygpath -w /ucrt64/lib)" >> $GITHUB_ENV
+
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
       run: rustup target add x86_64-pc-windows-gnu
