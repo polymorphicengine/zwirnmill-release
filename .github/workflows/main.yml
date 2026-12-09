@@ -284,7 +284,7 @@ jobs:
       shell: bash
 
       run: |
-        cd zwirn && cabal build zwirnmill --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
+        cd zwirn && cabal build zwirnmill --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields -fexternal-interpreter'
       
     - name: set build location to var
       shell: bash
