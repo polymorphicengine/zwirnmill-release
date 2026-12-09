@@ -91,7 +91,7 @@ jobs:
         install: >-
           mingw-w64-ucrt-x86_64-SDL2
           mingw-w64-ucrt-x86_64-pkgconf
-          mingw-w64-ucrt-x86_64-gcc-libs
+          mingw-w64-ucrt-x86_64-gcc
     
     - name: (Windows) Expose pkg-config and C++ runtime
       if: matrix.is_windows
@@ -127,6 +127,7 @@ jobs:
       if: matrix.is_windows
       shell: bash
       run: |
+        ls "$MSYS_UCRT/lib" | grep -i stdc || echo none
         echo "--- msys ucrt64/lib"; ls "$MSYS_UCRT/lib" | grep -i stdc || echo none
         echo "--- shim"; ls "$MSYS_SHIM"
         echo "--- ghc mingw"; find /c/ghcup/ghc/9.12.2/mingw -iname '*stdc*' || true
