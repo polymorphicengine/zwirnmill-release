@@ -107,8 +107,7 @@ jobs:
       if: matrix.is_windows
       shell: bash
       run: |
-        which pkg-config
-        pkg-config --modversion sdl2
+        "$MSYS_UCRT/bin/pkgconf.exe" --modversion sdl2
 
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
@@ -210,6 +209,7 @@ jobs:
         WIN_PATH=$(echo "$RAW_PATH" | sed 's/\//\\/g')
       
         echo "ignore-project: False" > cabal.project.local
+        echo "pkg-config-location: $MSYS_UCRT/bin/pkgconf.exe" >> cabal.project.local
         echo "package *" >> cabal.project.local
         echo "  ghc-options: -split-sections" >> cabal.project.local
         echo "  gcc-options: -fdata-sections -ffunction-sections" >> cabal.project.local
