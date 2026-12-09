@@ -268,10 +268,11 @@ jobs:
 
     - name: (Windows) Build statically linked executable
       if: matrix.is_windows
+      shell: bash
       run: |
-            cd zwirn
-            cabal build zwirnmill --enable-executable-stripping \
-              --ghc-options="-O2 -split-sections -funbox-strict-fields -optl-Wl,-Bstatic -optl-lc++ -optl-lunwind -optl-Wl,-Bdynamic"
+        cd zwirn
+        cabal build zwirnmill --enable-executable-stripping \
+          --ghc-options="-O2 -split-sections -funbox-strict-fields -optl-Wl,-Bstatic -optl-lc++ -optl-lunwind -optl-Wl,-Bdynamic"
       
     - name: set build location to var
       shell: bash
