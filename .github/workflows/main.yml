@@ -91,8 +91,8 @@ jobs:
       uses: libsdl-org/setup-sdl@main
       with:
         version: 2-latest
-        cmake-generator: Ninja
-        shell: msys2 {0}
+        cmake-generator: MinGW Makefiles
+        add-to-environment: true
 
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
