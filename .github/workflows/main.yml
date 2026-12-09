@@ -212,6 +212,9 @@ jobs:
         echo "package *" >> cabal.project.local
         echo "  ghc-options: -split-sections" >> cabal.project.local
         echo "  gcc-options: -fdata-sections -ffunction-sections" >> cabal.project.local
+        echo "  extra-lib-dirs: $MSYS_ROOT/ucrt64/bin" >> cabal.project.local
+        echo "  extra-lib-dirs: $MSYS_ROOT/ucrt64/lib" >> cabal.project.local
+        echo "  extra-include-dirs: $MSYS_ROOT/ucrt64/include" >> cabal.project.local
         echo "" >> cabal.project.local
     
         echo "packages:" >> cabal.project.local
