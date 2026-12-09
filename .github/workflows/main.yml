@@ -25,25 +25,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-22.04
-            arch: x86_64
-            name: zwirnmill-${{ inputs.tag || github.ref_name }}.AppImage
-            is_linux: true
+          # - os: ubuntu-22.04
+          #   arch: x86_64
+          #   name: zwirnmill-${{ inputs.tag || github.ref_name }}.AppImage
+          #   is_linux: true
 
           - os: windows-latest
             arch: x86_64
             name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-windows.exe
             is_windows: true
 
-          - os: macOS-15-intel
-            arch: x86_64
-            name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-macos
-            is_mac: true
+          # - os: macOS-15-intel
+          #   arch: x86_64
+          #   name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-macos
+          #   is_mac: true
 
-          - os: macOS-latest
-            arch: arm64
-            name: zwirnmill-${{ inputs.tag || github.ref_name }}-arm64-macos
-            is_mac: true
+          # - os: macOS-latest
+          #   arch: arm64
+          #   name: zwirnmill-${{ inputs.tag || github.ref_name }}-arm64-macos
+          #   is_mac: true
 
     steps:
     - name: (Linux) Install Native Deps
@@ -82,15 +82,32 @@ jobs:
       if: matrix.is_mac
       run: brew install sdl2 pkg-config
 
-    - name: (Windows) Install SDL2 via MSYS2
+    - name: Set up MSYS2 with SDL2 (Windows)
       if: matrix.is_windows
-      shell: pwsh
+      id: msys2
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        path-type: inherit
+        install: >-
+          mingw-w64-ucrt-x86_64-SDL2
+          mingw-w64-ucrt-x86_64-pkgconf
+    
+    - name: Expose MSYS2 UCRT64 to later steps (Windows)
+      if: matrix.is_windows
+      shell: bash
       run: |
-        C:\msys64\usr\bin\pacman.exe -S --noconfirm `
-          mingw-w64-x86_64-SDL2 `
-          mingw-w64-x86_64-pkgconf
-        "PATH=$env:PATH;C:\msys64\ucrt64\bin" >> $env:GITHUB_ENV
-        "PKG_CONFIG_PATH=C:/msys64/ucrt64/lib/pkgconfig" >> $env:GITHUB_ENV
+        root=$(cygpath -u '${{ steps.msys2.outputs.msys2-location }}')
+        echo "$(cygpath -w "$root/ucrt64/bin")" >> "$GITHUB_PATH"
+        echo "PKG_CONFIG_PATH=$(cygpath -m "$root/ucrt64/lib/pkgconfig")" >> "$GITHUB_ENV"
+    
+    - name: Verify pkg-config (Windows)
+      if: matrix.is_windows
+      shell: bash
+      run: |
+        which pkg-config
+        pkg-config --modversion sdl2
 
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
