@@ -112,6 +112,7 @@ jobs:
         cp "$src/libstdc++-6.dll" "$src/libgcc_s_seh-1.dll" "$src/libwinpthread-1.dll" "$shim/"
     
         echo "$(cygpath -w "$shim")" >> "$GITHUB_PATH"
+        echo "MSYS_SHIM=$(cygpath -m "$shim")" >> "$GITHUB_ENV"
         echo "MSYS_UCRT=$ucrt" >> "$GITHUB_ENV"
         echo "PKG_CONFIG_PATH=$ucrt/lib/pkgconfig" >> "$GITHUB_ENV"
     
@@ -220,11 +221,15 @@ jobs:
         rm -f cabal.project.local
         RAW_PATH="${{ github.workspace }}/haskell-doux"
         WIN_PATH=$(echo "$RAW_PATH" | sed 's/\//\\/g')
+
+        : "${MSYS_UCRT:?MSYS_UCRT is not set}"
+        : "${MSYS_SHIM:?MSYS_SHIM is not set}"
       
         echo "ignore-project: False" > cabal.project.local
         echo "package *" >> cabal.project.local
         echo "  ghc-options: -split-sections" >> cabal.project.local
         echo "  gcc-options: -fdata-sections -ffunction-sections" >> cabal.project.local
+        echo "  extra-lib-dirs: $MSYS_SHIM, $MSYS_UCRT/lib" >> cabal.project.local
         echo "" >> cabal.project.local
     
         echo "packages:" >> cabal.project.local
