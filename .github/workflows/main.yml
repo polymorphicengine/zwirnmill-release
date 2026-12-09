@@ -251,12 +251,6 @@ jobs:
           -exec sed -i.bak 's/"dcimgui\.h"/"dcimgui_nodefaultargfunctions.h"/g' {} +
         printf "\npackages: . ./dear-imgui-impl-opengl3-1.0.0 ./dear-imgui-impl-sdl2-1.0.0\n" >> cabal.project
 
-    - name: Where are the C++ runtime DLLs? (Windows)
-      if: matrix.is_windows
-      shell: bash
-      run: |
-        find /c /d -name 'libstdc++-6.dll' -o -name 'libgcc_s_seh-1.dll' -o -name 'libwinpthread-1.dll' 2>/dev/null
-    
     - name: Dry run of build
       run: cd zwirn && cabal build zwirnmill --dry-run --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
 
