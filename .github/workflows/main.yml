@@ -81,33 +81,46 @@ jobs:
     - name: (maxOS) Install dependencies
       if: matrix.is_mac
       run: brew install sdl2 pkg-config
-
-    - name: Set up MSYS2 with SDL2 (Windows)
+    
+    - name: (Windows) Set up MSYS2 with SDL2 
       if: matrix.is_windows
-      id: msys2
       uses: msys2/setup-msys2@v2
       with:
         msystem: UCRT64
         update: true
-        path-type: inherit
         install: >-
           mingw-w64-ucrt-x86_64-SDL2
           mingw-w64-ucrt-x86_64-pkgconf
+          mingw-w64-ucrt-x86_64-gcc-libs
     
-    - name: Expose MSYS2 UCRT64 to later steps (Windows)
+    - name: (Windows) Expose pkg-config and C++ runtime
       if: matrix.is_windows
       shell: bash
       run: |
         ucrt=$(cygpath -m "$RUNNER_TEMP/msys64/ucrt64")
-        test -d "$ucrt" || { echo "UCRT64 not found at $ucrt"; exit 1; }
+        src="$RUNNER_TEMP/msys64/ucrt64/bin"
+        test -d "$src" || { echo "UCRT64 not found at $src"; exit 1; }
+    
+        shim="$RUNNER_TEMP/msys-shim"
+        mkdir -p "$shim"
+        if [ -f "$src/pkg-config.exe" ]; then
+          cp "$src/pkg-config.exe" "$shim/pkg-config.exe"
+        else
+          cp "$src/pkgconf.exe" "$shim/pkg-config.exe"
+        fi
+        cp "$src"/libpkgconf*.dll "$shim/"
+        cp "$src/libstdc++-6.dll" "$src/libgcc_s_seh-1.dll" "$src/libwinpthread-1.dll" "$shim/"
+    
+        echo "$(cygpath -w "$shim")" >> "$GITHUB_PATH"
         echo "MSYS_UCRT=$ucrt" >> "$GITHUB_ENV"
         echo "PKG_CONFIG_PATH=$ucrt/lib/pkgconfig" >> "$GITHUB_ENV"
     
-    - name: Verify pkg-config (Windows)
+    - name: (Windows) Verify
       if: matrix.is_windows
       shell: bash
       run: |
-        "$MSYS_UCRT/bin/pkgconf.exe" --modversion sdl2
+        which pkg-config
+        pkg-config --modversion sdl2
 
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
@@ -209,7 +222,6 @@ jobs:
         WIN_PATH=$(echo "$RAW_PATH" | sed 's/\//\\/g')
       
         echo "ignore-project: False" > cabal.project.local
-        echo "pkg-config-location: $MSYS_UCRT/bin/pkgconf.exe" >> cabal.project.local
         echo "package *" >> cabal.project.local
         echo "  ghc-options: -split-sections" >> cabal.project.local
         echo "  gcc-options: -fdata-sections -ffunction-sections" >> cabal.project.local
