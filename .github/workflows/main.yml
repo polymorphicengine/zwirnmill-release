@@ -100,7 +100,7 @@ jobs:
         ucrt=$(cygpath -m "$RUNNER_TEMP/msys64/ucrt64")
         src="$RUNNER_TEMP/msys64/ucrt64/bin"
         test -d "$src" || { echo "UCRT64 not found at $src"; exit 1; }
-    
+
         shim="$RUNNER_TEMP/msys-shim"
         mkdir -p "$shim"
         if [ -f "$src/pkg-config.exe" ]; then
@@ -110,7 +110,8 @@ jobs:
         fi
         cp "$src"/libpkgconf*.dll "$shim/"
         cp "$src/libstdc++-6.dll" "$src/libgcc_s_seh-1.dll" "$src/libwinpthread-1.dll" "$shim/"
-    
+        cp "$src/SDL2.dll" "$shim/"
+
         echo "$(cygpath -w "$shim")" >> "$GITHUB_PATH"
         echo "MSYS_SHIM=$(cygpath -m "$shim")" >> "$GITHUB_ENV"
         echo "MSYS_UCRT=$ucrt" >> "$GITHUB_ENV"
