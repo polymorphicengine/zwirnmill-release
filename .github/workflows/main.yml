@@ -89,6 +89,8 @@ jobs:
         C:\msys64\usr\bin\pacman.exe -S --noconfirm `
           mingw-w64-x86_64-SDL2 `
           mingw-w64-x86_64-pkgconf
+        "PATH=$env:PATH;C:\msys64\ucrt64\bin" >> $env:GITHUB_ENV
+        "PKG_CONFIG_PATH=C:/msys64/ucrt64/lib/pkgconfig" >> $env:GITHUB_ENV
 
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
@@ -243,20 +245,10 @@ jobs:
           path: ${{ steps.setup-haskell.outputs.cabal-store }}
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
-    - name:  (Windows) Add MSYS2 to PATH
-      if: matrix.is_windows
-      shell: bash
-      run: |
-        echo "PKG_CONFIG_PATH=C:/msys64/ucrt64/lib/pkgconfig" >> "$GITHUB_ENV"
-
     - name: cabal build
       shell: bash
-      env:
-        IS_WINDOWS: ${{ matrix.is_windows }}
+
       run: |
-        if [ "$IS_WINDOWS" = "true" ]; then
-            export PATH="$PATH:/c/msys64/ucrt64/bin"
-        fi
         cd zwirn && cabal build zwirnmill --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
       
     - name: set build location to var
