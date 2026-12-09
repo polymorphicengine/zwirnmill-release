@@ -203,6 +203,9 @@ jobs:
         echo "   ." >> cabal.project.local
         echo "   $WIN_PATH" >> cabal.project.local
         echo "" >> cabal.project.local
+
+        echo "package dear-imgui-raw" >> cabal.project.local
+        echo "  ghc-options: -optl-lc++" >> cabal.project.local
     
         echo "package haskell-doux" >> cabal.project.local
         echo "  extra-lib-dirs: $WIN_PATH\\doux-ffi\\target\\x86_64-pc-windows-gnu\\release" >> cabal.project.local
