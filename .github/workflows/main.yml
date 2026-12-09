@@ -96,7 +96,6 @@ jobs:
       if: matrix.is_windows
       shell: msys2 {0}
       run: |
-        cp -f /ucrt64/lib/gcc/x86_64-w64-mingw32/*/libssp.a /ucrt64/lib/
         echo "$(cygpath -w /ucrt64/bin)" >> $GITHUB_PATH
         echo "PKG_CONFIG_PATH=$(cygpath -w /ucrt64/lib/pkgconfig)" >> $GITHUB_ENV
         echo "PKG_CONFIG_SYSTEM_INCLUDE_PATH=$(cygpath -w /ucrt64/include)" >> $GITHUB_ENV
