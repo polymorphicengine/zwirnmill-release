@@ -82,12 +82,17 @@ jobs:
       if: matrix.is_mac
       run: brew install sdl2 pkg-config
     
-    - name: (Windows) Setup SDL
+    - name: (Windows) Install pkg-config
+      if: matrix.is_windows
+      run: choco install pkgconfiglite -y --no-progress
+
+    - name: (Windows) Setup SDL2
       if: matrix.is_windows
       uses: libsdl-org/setup-sdl@main
       with:
         version: 2-latest
-        add-to-environment: true
+        cmake-generator: Ninja
+        shell: msys2 {0}
 
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
