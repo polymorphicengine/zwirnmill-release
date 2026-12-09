@@ -92,7 +92,7 @@ jobs:
       with:
         version: 2-latest
         cmake-generator: MinGW Makefiles
-        cmake-arguments: -DSDL_STATIC=ON -DSDL_SHARED=OFF
+        cmake-arguments: -DSDL_STATIC=ON -DSDL_SHARED=ON
         add-to-environment: true
 
     - name: (Windows) Install Rust GNU Target
@@ -272,7 +272,7 @@ jobs:
       run: |
         cd zwirn
         cabal build zwirnmill --enable-executable-stripping \
-          --ghc-options="-O2 -split-sections -funbox-strict-fields -optl-Wl,-Bstatic -optl-lc++ -optl-lunwind -optl-Wl,-Bdynamic"
+          --ghc-options="-O2 -split-sections -funbox-strict-fields -optl-Wl,-Bstatic -optl-lSDL2 -optl-lc++ -optl-lunwind -optl-Wl,-Bdynamic -optl-lsetupapi -optl-lwinmm -optl-limm32 -optl-lversion -optl-lole32 -optl-loleaut32 -optl-lshell32 -optl-luser32 -optl-lgdi32 -optl-ladvapi32 -optl-lcfgmgr32 -optl-luuid"
       
     - name: set build location to var
       shell: bash
