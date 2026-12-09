@@ -91,28 +91,6 @@ jobs:
         install: >-
           mingw-w64-ucrt-x86_64-SDL2
           mingw-w64-ucrt-x86_64-pkgconf
-          mingw-w64-ucrt-x86_64-gcc
-    
-    - name: (Windows) Expose pkg-config
-      if: matrix.is_windows
-      shell: bash
-      run: |
-        ucrt=$(cygpath -m "$RUNNER_TEMP/msys64/ucrt64")
-        src="$RUNNER_TEMP/msys64/ucrt64/bin"
-        test -d "$src" || { echo "UCRT64 not found at $src"; exit 1; }
-
-        shim="$RUNNER_TEMP/msys-shim"
-        mkdir -p "$shim"
-        if [ -f "$src/pkg-config.exe" ]; then
-          cp "$src/pkg-config.exe" "$shim/pkg-config.exe"
-        else
-          cp "$src/pkgconf.exe" "$shim/pkg-config.exe"
-        fi
-        cp "$src"/libpkgconf*.dll "$shim/"
-
-        echo "$(cygpath -w "$shim")" >> "$GITHUB_PATH"
-        echo "MSYS_UCRT=$ucrt" >> "$GITHUB_ENV"
-        echo "PKG_CONFIG_PATH=$ucrt/lib/pkgconfig" >> "$GITHUB_ENV"
     
     - name: (Windows) Verify pkg-config
       if: matrix.is_windows
@@ -224,7 +202,6 @@ jobs:
         echo "package *" >> cabal.project.local
         echo "  ghc-options: -split-sections" >> cabal.project.local
         echo "  gcc-options: -fdata-sections -ffunction-sections" >> cabal.project.local
-        echo "  extra-lib-dirs: $MSYS_UCRT/lib" >> cabal.project.local
         echo "" >> cabal.project.local
     
         echo "packages:" >> cabal.project.local
