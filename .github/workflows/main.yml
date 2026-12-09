@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: write
     env:
-      ghc: "9.10.1"
+      ghc: "9.12.2"
       cabal: "3.14.2.0"
     strategy:
       fail-fast: false
@@ -257,7 +257,7 @@ jobs:
         printf "\npackages: . ./dear-imgui-impl-opengl3-1.0.0 ./dear-imgui-impl-sdl2-1.0.0\n" >> cabal.project
 
     - name: Dry run of build
-      run: cd zwirn && cabal build zwirnmill --dry-run --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
+      run: cd zwirn && cabal build zwirnmill --dry-run --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields -fexternal-interpreter'
 
     - name: Restore cached dependencies
       uses: actions/cache/restore@v6
@@ -271,7 +271,7 @@ jobs:
 
     - name: Install dependencies
       if: steps.cache.outputs.cache-hit != 'true'
-      run: cd zwirn && cabal build zwirnmill --only-dependencies --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
+      run: cd zwirn && cabal build zwirnmill --only-dependencies --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields -fexternal-interpreter'
 
     - name: Save cached dependencies
       uses: actions/cache/save@v6
