@@ -92,6 +92,7 @@ jobs:
       with:
         version: 2-latest
         cmake-generator: MinGW Makefiles
+        cmake-arguments: -DSDL_STATIC=ON -DSDL_SHARED=OFF
         add-to-environment: true
 
     - name: (Windows) Install Rust GNU Target
@@ -222,7 +223,6 @@ jobs:
         }
         echo $mingwBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-
     - name: Update cabal cache
       run: cabal update  
       shell: bash
@@ -268,15 +268,10 @@ jobs:
 
     - name: (Windows) Build statically linked executable
       if: matrix.is_windows
-      shell: pwsh
       run: |
-        cd zwirn
-        $sdlStatic = Get-ChildItem "$env:SDL2_DIR\lib" -Filter "libSDL2*.a" | Where-Object { $_.Name -notlike "*.dll.a" -and $_.Name -notlike "*main*" } | Select-Object -First 1 -ExpandProperty FullName
-        $sdlStaticFwd = $sdlStatic -replace '\\', '/'
-    
-        cabal build zwirnmill --enable-executable-stripping `
-          --ghc-options="-O2 -split-sections -funbox-strict-fields -optl$sdlStaticFwd -optl-Wl,-Bstatic -optl-lc++ -optl-lunwind -optl-Wl,-Bdynamic -optl-lsetupapi -optl-lwinmm -optl-limm32 -optl-lversion -optl-lole32 -optl-loleaut32 -optl-lshell32 -optl-luser32 -optl-lgdi32 -optl-ladvapi32 -optl-lcfgmgr32 -optl-luuid"
-
+            cd zwirn
+            cabal build zwirnmill --enable-executable-stripping \
+              --ghc-options="-O2 -split-sections -funbox-strict-fields -optl-Wl,-Bstatic -optl-lc++ -optl-lunwind -optl-Wl,-Bdynamic"
       
     - name: set build location to var
       shell: bash
