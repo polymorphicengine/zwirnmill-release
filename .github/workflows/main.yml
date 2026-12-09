@@ -82,7 +82,7 @@ jobs:
       if: matrix.is_mac
       run: brew install sdl2 pkg-config
 
-    - name: Setup MSYS2 & Install SDL2 (Windows)
+    - name: (Windows) Setup MSYS2 & Install SDL2
       if: matrix.is_windows
       uses: msys2/setup-msys2@v2
       with:
@@ -90,11 +90,13 @@ jobs:
         install: >-
           mingw-w64-ucrt-x86_64-SDL2
           mingw-w64-ucrt-x86_64-pkgconf
+          mingw-w64-ucrt-x86_64-gcc
 
-    - name: Configure SDL2 paths for Cabal (Windows)
+    - name: (Windows) Configure SDL2 paths for Cabal
       if: matrix.is_windows
       shell: msys2 {0}
       run: |
+        cp -f /ucrt64/lib/gcc/x86_64-w64-mingw32/*/libssp.a /ucrt64/lib/
         echo "$(cygpath -w /ucrt64/bin)" >> $GITHUB_PATH
         echo "PKG_CONFIG_PATH=$(cygpath -w /ucrt64/lib/pkgconfig)" >> $GITHUB_ENV
         echo "PKG_CONFIG_SYSTEM_INCLUDE_PATH=$(cygpath -w /ucrt64/include)" >> $GITHUB_ENV
@@ -275,9 +277,15 @@ jobs:
       shell: bash
       run: mv "$bin_path" build/${{ matrix.name }}
         
-    - name: (MacOS) strip executable
+    - name: (MacOS) strip, codesign, and verify executable
       if: matrix.is_mac
-      run: cd build && strip ${{ matrix.name }}
+      run: |
+        cd build
+        strip -u -r "${{ matrix.name }}"
+        codesign --force --sign - "${{ matrix.name }}"
+        codesign --verify --verbose "${{ matrix.name }}"
+        file "${{ matrix.name }}"
+        otool -L "${{ matrix.name }}"
 
     - name: (Linux) Install linuxdeploy
       if: matrix.is_linux
