@@ -90,13 +90,6 @@ jobs:
           mingw-w64-x86_64-SDL2 `
           mingw-w64-x86_64-pkgconf
 
-    - name: (Windows) Set up paths for pkg-config / GHC
-      if: matrix.is_windows
-      shell: pwsh
-      run: |
-        echo "C:\msys64\mingw64\bin" >> $env:GITHUB_PATH
-        echo "PKG_CONFIG_PATH=C:\msys64\mingw64\lib\pkgconfig" >> $env:GITHUB_ENV
-
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
       run: rustup target add x86_64-pc-windows-gnu
@@ -225,8 +218,7 @@ jobs:
         find dear-imgui-impl-opengl3-1.0.0 dear-imgui-impl-sdl2-1.0.0 -type f \( -name "*.h" -o -name "*.hsc" -o -name "*.hs" \) \
           -exec sed -i.bak 's/"dcimgui\.h"/"dcimgui_nodefaultargfunctions.h"/g' {} +
         printf "\npackages: . ./dear-imgui-impl-opengl3-1.0.0 ./dear-imgui-impl-sdl2-1.0.0\n" >> cabal.project
-
-          
+    
     - name: Dry run of build
       run: cd zwirn && cabal build zwirnmill --dry-run --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
 
@@ -251,9 +243,21 @@ jobs:
           path: ${{ steps.setup-haskell.outputs.cabal-store }}
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
+    - name:  (Windows) Add MSYS2 to PATH
+      if: matrix.is_windows
+      shell: bash
+      run: |
+        echo "PKG_CONFIG_PATH=C:/msys64/ucrt64/lib/pkgconfig" >> "$GITHUB_ENV"
+
     - name: cabal build
       shell: bash
-      run: cd zwirn && cabal build zwirnmill --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
+      env:
+        IS_WINDOWS: ${{ matrix.is_windows }}
+      run: |
+        if [ "$IS_WINDOWS" = "true" ]; then
+            export PATH="$PATH:/c/msys64/ucrt64/bin"
+        fi
+        cd zwirn && cabal build zwirnmill --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
       
     - name: set build location to var
       shell: bash
