@@ -80,7 +80,16 @@ jobs:
 
     - name: (maxOS) Install dependencies
       if: matrix.is_mac
-      run: brew install sdl2 pkg-config
+      run: brew install pkg-config
+
+    - name: (macOS) Setup SDL2 (static)
+      if: matrix.is_mac
+      uses: libsdl-org/setup-sdl@main
+      with:
+        version: 2.32.10
+        cmake-generator: Unix Makefiles
+        cmake-arguments: -DSDL_STATIC=ON -DSDL_SHARED=OFF
+        add-to-environment: true
     
     - name: (Windows) Install pkg-config
       if: matrix.is_windows
@@ -99,8 +108,8 @@ jobs:
       if: matrix.is_mac
       shell: bash
       run: |
-        echo "--- libs";        pkg-config --libs sdl2
-        echo "--- static libs"; pkg-config --static --libs sdl2
+        pkg-config --libs sdl2
+        ls "$(pkg-config --variable=libdir sdl2)" | grep -i sdl2
 
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
