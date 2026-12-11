@@ -80,13 +80,7 @@ jobs:
 
     - name: (maxOS) Install dependencies
       if: matrix.is_mac
-      run: | 
-         brew install sdl2 pkg-config
-         libdir="$(pkg-config --variable=libdir sdl2)"
-         ls "$libdir" | grep -i sdl2
-         
-         rm -f "$libdir"/libSDL2*.dylib
-         ls "$libdir" | grep -i sdl2
+      run: brew install sdl2 pkg-config
     
     - name: (Windows) Install pkg-config
       if: matrix.is_windows
@@ -273,11 +267,27 @@ jobs:
           path: ${{ steps.setup-haskell.outputs.cabal-store }}
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
-    - name: cabal build
-      if: matrix.is_linux || matrix.is_mac
+    - name: (Linux) cabal build
+      if: matrix.is_linux
       shell: bash
       run: |
         cd zwirn && cabal build zwirnmill --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
+
+    - name: (macOS) Build statically linked executable
+      if: matrix.is_mac
+      shell: bash
+      run: |
+        cd zwirn
+        libdir="$(pkg-config --variable=libdir sdl2)"
+        test -f "$libdir/libSDL2.a" || { echo "missing libSDL2.a"; exit 1; }
+        rm -f "$libdir"/libSDL2*.dylib
+        fw="-optl-Wl,-framework,Cocoa -optl-Wl,-framework,Carbon -optl-Wl,-framework,IOKit \
+            -optl-Wl,-framework,CoreAudio -optl-Wl,-framework,AudioToolbox -optl-Wl,-framework,CoreVideo \
+            -optl-Wl,-framework,CoreFoundation -optl-Wl,-framework,ForceFeedback -optl-Wl,-framework,Metal \
+            -optl-Wl,-framework,QuartzCore -optl-Wl,-framework,GameController -optl-Wl,-framework,CoreHaptics \
+            -optl-Wl,-framework,AVFoundation -optl-liconv"
+        cabal build zwirnmill --enable-executable-stripping \
+          --ghc-options="-O2 -split-sections -funbox-strict-fields $fw"
 
     - name: (Windows) Build statically linked executable
       if: matrix.is_windows
