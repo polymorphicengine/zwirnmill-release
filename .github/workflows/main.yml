@@ -239,6 +239,18 @@ jobs:
         }
         echo $mingwBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+    - name: (macOS) Frameworks for sdl2 package
+      if: matrix.is_mac
+      shell: bash
+      run: |
+        cd zwirn
+        {
+          echo ""
+          echo "package sdl2"
+          echo "  ld-options: -Wl,-framework,CoreHaptics -Wl,-framework,GameController -Wl,-framework,Metal -Wl,-framework,QuartzCore -Wl,-framework,CoreVideo -Wl,-framework,Cocoa -Wl,-framework,IOKit -Wl,-framework,ForceFeedback -Wl,-framework,Carbon -Wl,-framework,CoreAudio -Wl,-framework,AudioToolbox -Wl,-framework,AVFoundation -Wl,-framework,Foundation"
+        } >> cabal.project.local
+        cat cabal.project.local
+
     - name: Update cabal cache
       run: cabal update  
       shell: bash
@@ -277,26 +289,10 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
     - name: (Linux) cabal build
-      if: matrix.is_linux
+      if: matrix.is_linux || matrix.is_mac
       shell: bash
       run: |
         cd zwirn && cabal build zwirnmill --enable-executable-stripping --ghc-options='-O2 -split-sections -funbox-strict-fields'
-
-    - name: (macOS) Build statically linked executable
-      if: matrix.is_mac
-      shell: bash
-      run: |
-        cd zwirn
-        libdir="$(pkg-config --variable=libdir sdl2)"
-        test -f "$libdir/libSDL2.a" || { echo "missing libSDL2.a"; exit 1; }
-        rm -f "$libdir"/libSDL2*.dylib
-        fw="-optl-Wl,-framework,Cocoa -optl-Wl,-framework,Carbon -optl-Wl,-framework,IOKit \
-            -optl-Wl,-framework,CoreAudio -optl-Wl,-framework,AudioToolbox -optl-Wl,-framework,CoreVideo \
-            -optl-Wl,-framework,CoreFoundation -optl-Wl,-framework,ForceFeedback -optl-Wl,-framework,Metal \
-            -optl-Wl,-framework,QuartzCore -optl-Wl,-framework,GameController -optl-Wl,-framework,CoreHaptics \
-            -optl-Wl,-framework,AVFoundation -optl-liconv"
-        cabal build zwirnmill --enable-executable-stripping \
-          --ghc-options="-O2 -split-sections -funbox-strict-fields $fw"
 
     - name: (Windows) Build statically linked executable
       if: matrix.is_windows
