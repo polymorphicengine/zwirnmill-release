@@ -90,7 +90,7 @@ jobs:
       if: matrix.is_windows
       uses: libsdl-org/setup-sdl@main
       with:
-        version: 2-latest
+        version: 2.32.10
         cmake-generator: MinGW Makefiles
         cmake-arguments: -DSDL_STATIC=ON -DSDL_SHARED=OFF
         add-to-environment: true
