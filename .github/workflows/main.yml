@@ -239,15 +239,15 @@ jobs:
         }
         echo $mingwBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-    - name: (macOS) Frameworks for sdl2 package
+    - name: (macOS) Preload frameworks for TH
       if: matrix.is_mac
       shell: bash
       run: |
         cd zwirn
         {
           echo ""
-          echo "package sdl2"
-          echo "  ld-options: -Wl,-framework,CoreHaptics -Wl,-framework,GameController -Wl,-framework,Metal -Wl,-framework,QuartzCore -Wl,-framework,CoreVideo -Wl,-framework,Cocoa -Wl,-framework,IOKit -Wl,-framework,ForceFeedback -Wl,-framework,Carbon -Wl,-framework,CoreAudio -Wl,-framework,AudioToolbox -Wl,-framework,AVFoundation -Wl,-framework,Foundation"
+          echo "package zwirn"
+          echo "  ghc-options: -framework CoreHaptics -framework GameController -framework Metal -framework QuartzCore"
         } >> cabal.project.local
         cat cabal.project.local
 
