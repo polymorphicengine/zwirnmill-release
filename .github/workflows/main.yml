@@ -95,24 +95,6 @@ jobs:
         cmake-arguments: -DSDL_STATIC=ON -DSDL_SHARED=OFF
         add-to-environment: true
 
-    - name: (Windows) Check SDL2 static link flags
-      if: matrix.is_windows
-      shell: bash
-      run: |
-        which pkg-config
-        echo "--- version"
-        pkg-config --modversion sdl2
-        echo "--- libs"
-        pkg-config --libs sdl2
-        echo "--- static libs"
-        pkg-config --static --libs sdl2
-        echo "--- cflags"
-        pkg-config --cflags sdl2
-        echo "--- pkgconfig path"
-        echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH"
-        echo "--- SDL2 libs on disk"
-        pkg-config --variable=libdir sdl2 | xargs -I{} sh -c 'ls "{}" | grep -i sdl2'
-
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
       run: rustup target add x86_64-pc-windows-gnu
@@ -196,10 +178,6 @@ jobs:
         echo "packages:" >> cabal.project.local
         echo "   ." >> cabal.project.local
         echo "   $TARGET_PATH" >> cabal.project.local
-        echo "" >> cabal.project.local
-
-        echo "package zwirn" >> cabal.project.local
-        echo "  ghc-options: -optl-lsetupapi -optl-limm32 -optl-lversion -optl-lwinmm -optl-lole32 -optl-loleaut32 -optl-lshell32 -optl-luuid -optl-ldinput8 -optl-ldxguid" >> cabal.project.local
         echo "" >> cabal.project.local
     
         echo "package haskell-doux" >> cabal.project.local
@@ -303,14 +281,6 @@ jobs:
     - name: make directory
       shell: bash
       run: mkdir build
-
-    - name: (Windows) Print executable DLL dependencies
-      if: matrix.is_windows
-      shell: bash
-      run: |
-        exe="$(cd zwirn && cabal list-bin zwirnmill)"
-        echo "exe: $exe"
-        objdump -p "$exe" | grep "DLL Name" | sed 's/.*DLL Name: //' | sort -u
 
     - name: (MacOs & Windows) move executable
       if: matrix.is_mac || matrix.is_windows
