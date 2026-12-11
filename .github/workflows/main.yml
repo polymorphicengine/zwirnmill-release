@@ -304,6 +304,14 @@ jobs:
       shell: bash
       run: mkdir build
 
+    - name: (Windows) Print executable DLL dependencies
+      if: matrix.is_windows
+      shell: bash
+      run: |
+        exe="$(cd zwirn && cabal list-bin zwirnmill)"
+        echo "exe: $exe"
+        objdump -p "$exe" | grep "DLL Name" | sed 's/.*DLL Name: //' | sort -u
+
     - name: (MacOs & Windows) move executable
       if: matrix.is_mac || matrix.is_windows
       shell: bash
