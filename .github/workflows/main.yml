@@ -30,20 +30,20 @@ jobs:
           #   name: zwirnmill-${{ inputs.tag || github.ref_name }}.AppImage
           #   is_linux: true
 
-          - os: windows-latest
-            arch: x86_64
-            name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-windows.exe
-            is_windows: true
+          # - os: windows-latest
+          #   arch: x86_64
+          #   name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-windows.exe
+          #   is_windows: true
 
           # - os: macOS-15-intel
           #   arch: x86_64
           #   name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-macos
           #   is_mac: true
 
-          # - os: macOS-latest
-          #   arch: arm64
-          #   name: zwirnmill-${{ inputs.tag || github.ref_name }}-arm64-macos
-          #   is_mac: true
+          - os: macOS-latest
+            arch: arm64
+            name: zwirnmill-${{ inputs.tag || github.ref_name }}-arm64-macos
+            is_mac: true
 
     steps:
     - name: (Linux) Install Native Deps
@@ -80,7 +80,13 @@ jobs:
 
     - name: (maxOS) Install dependencies
       if: matrix.is_mac
-      run: brew install sdl2 pkg-config
+      run: | 
+         brew install sdl2 pkg-config
+         libdir="$(pkg-config --variable=libdir sdl2)"
+         ls "$libdir" | grep -i sdl2
+         
+         rm -f "$libdir"/libSDL2*.dylib
+         ls "$libdir" | grep -i sdl2
     
     - name: (Windows) Install pkg-config
       if: matrix.is_windows
@@ -94,6 +100,13 @@ jobs:
         cmake-generator: MinGW Makefiles
         cmake-arguments: -DSDL_STATIC=ON -DSDL_SHARED=OFF
         add-to-environment: true
+
+    - name: (macOS) Check SDL2 flags
+      if: matrix.is_mac
+      shell: bash
+      run: |
+        echo "--- libs";        pkg-config --libs sdl2
+        echo "--- static libs"; pkg-config --static --libs sdl2
 
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
@@ -273,6 +286,13 @@ jobs:
         cd zwirn
         cabal build zwirnmill --enable-executable-stripping \
           --ghc-options="-O2 -split-sections -funbox-strict-fields -optl-Wl,-Bstatic -optl-lSDL2 -optl-lc++ -optl-lunwind -optl-Wl,-Bdynamic -optl-lsetupapi -optl-lwinmm -optl-limm32 -optl-lversion -optl-lole32 -optl-loleaut32 -optl-lshell32 -optl-luser32 -optl-lgdi32 -optl-ladvapi32 -optl-lcfgmgr32 -optl-luuid"
+
+    - name: (macOS) Print executable dynamic dependencies
+      if: matrix.is_mac
+      shell: bash
+      run: |
+        exe="$(cd zwirn && cabal list-bin zwirnmill)"
+        otool -L "$exe"
       
     - name: set build location to var
       shell: bash
