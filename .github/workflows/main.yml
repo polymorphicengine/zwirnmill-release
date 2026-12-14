@@ -25,20 +25,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # - os: ubuntu-22.04
-          #   arch: x86_64
-          #   name: zwirnmill-${{ inputs.tag || github.ref_name }}.AppImage
-          #   is_linux: true
+          - os: ubuntu-22.04
+            arch: x86_64
+            name: zwirnmill-${{ inputs.tag || github.ref_name }}.AppImage
+            is_linux: true
 
-          # - os: windows-latest
-          #   arch: x86_64
-          #   name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-windows.exe
-          #   is_windows: true
+          - os: windows-latest
+            arch: x86_64
+            name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-windows.exe
+            is_windows: true
 
-          # - os: macOS-15-intel
-          #   arch: x86_64
-          #   name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-macos
-          #   is_mac: true
+          - os: macOS-15-intel
+            arch: x86_64
+            name: zwirnmill-${{ inputs.tag || github.ref_name }}-x86_64-macos
+            is_mac: true
 
           - os: macOS-latest
             arch: arm64
@@ -80,16 +80,7 @@ jobs:
 
     - name: (maxOS) Install dependencies
       if: matrix.is_mac
-      run: brew install pkg-config
-
-    - name: (macOS) Setup SDL2 (static)
-      if: matrix.is_mac
-      uses: libsdl-org/setup-sdl@main
-      with:
-        version: 2.32.10
-        cmake-generator: Unix Makefiles
-        cmake-arguments: -DSDL_STATIC=ON -DSDL_SHARED=OFF
-        add-to-environment: true
+      run: brew install pkg-config sdl2
     
     - name: (Windows) Install pkg-config
       if: matrix.is_windows
@@ -103,13 +94,6 @@ jobs:
         cmake-generator: MinGW Makefiles
         cmake-arguments: -DSDL_STATIC=ON -DSDL_SHARED=OFF
         add-to-environment: true
-
-    - name: (macOS) Check SDL2 flags
-      if: matrix.is_mac
-      shell: bash
-      run: |
-        pkg-config --libs sdl2
-        ls "$(pkg-config --variable=libdir sdl2)" | grep -i sdl2
 
     - name: (Windows) Install Rust GNU Target
       if: matrix.is_windows
