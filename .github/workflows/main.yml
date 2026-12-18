@@ -223,18 +223,6 @@ jobs:
         }
         echo $mingwBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-    - name: (macOS) Preload frameworks for TH
-      if: matrix.is_mac
-      shell: bash
-      run: |
-        cd zwirn
-        {
-          echo ""
-          echo "package zwirn"
-          echo "  ghc-options: -framework CoreHaptics -framework GameController -framework Metal -framework QuartzCore"
-        } >> cabal.project.local
-        cat cabal.project.local
-
     - name: Update cabal cache
       run: cabal update  
       shell: bash
@@ -285,13 +273,6 @@ jobs:
         cd zwirn
         cabal build zwirnmill --enable-executable-stripping \
           --ghc-options="-O2 -split-sections -funbox-strict-fields -optl-Wl,-Bstatic -optl-lSDL2 -optl-lc++ -optl-lunwind -optl-Wl,-Bdynamic -optl-lsetupapi -optl-lwinmm -optl-limm32 -optl-lversion -optl-lole32 -optl-loleaut32 -optl-lshell32 -optl-luser32 -optl-lgdi32 -optl-ladvapi32 -optl-lcfgmgr32 -optl-luuid"
-
-    - name: (macOS) Print executable dynamic dependencies
-      if: matrix.is_mac
-      shell: bash
-      run: |
-        exe="$(cd zwirn && cabal list-bin zwirnmill)"
-        otool -L "$exe"
       
     - name: set build location to var
       shell: bash
@@ -306,15 +287,53 @@ jobs:
       shell: bash
       run: mv "$bin_path" build/${{ matrix.name }}
         
-    - name: (MacOS) strip, codesign, and verify executable
+    - name: (macOS) Create .app bundle
       if: matrix.is_mac
+      shell: bash
       run: |
-        cd build
-        strip -u -r "${{ matrix.name }}"
-        codesign --force --sign - "${{ matrix.name }}"
-        codesign --verify --verbose "${{ matrix.name }}"
-        file "${{ matrix.name }}"
-        otool -L "${{ matrix.name }}"
+        brew install dylibbundler
+        ver="${{ inputs.tag || github.ref_name }}"
+        ver="${ver%-nightly}"
+
+        app="stage/Zwirnmill.app"
+        mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks"
+        mv "build/${{ matrix.name }}" "$app/Contents/MacOS/zwirnmill"
+        strip -u -r "$app/Contents/MacOS/zwirnmill"
+
+        cat > "$app/Contents/Info.plist" <<EOF
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+          <key>CFBundleName</key><string>Zwirnmill</string>
+          <key>CFBundleIdentifier</key><string>org.polymorphicengine.zwirnmill</string>
+          <key>CFBundleExecutable</key><string>zwirnmill</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleShortVersionString</key><string>$ver</string>
+          <key>CFBundleVersion</key><string>$ver</string>
+          <key>NSHighResolutionCapable</key><true/>
+        </dict>
+        </plist>
+        EOF
+
+        dylibbundler -od -b \
+          -x "$app/Contents/MacOS/zwirnmill" \
+          -d "$app/Contents/Frameworks" \
+          -p "@executable_path/../Frameworks"
+
+        # install_name_tool invalidates signatures, and arm64 requires one
+        codesign --force --deep --sign - "$app"
+        codesign --verify --verbose "$app"
+        otool -L "$app/Contents/MacOS/zwirnmill"
+
+    - name: (macOS) Create .dmg
+      if: matrix.is_mac
+      shell: bash
+      run: |
+        ln -s /Applications stage/Applications
+        hdiutil create -volname "Zwirnmill" -srcfolder stage \
+          -ov -format UDZO "build/${{ matrix.name }}.dmg"
+        ls -l build
 
     - name: (Linux) Install linuxdeploy
       if: matrix.is_linux
