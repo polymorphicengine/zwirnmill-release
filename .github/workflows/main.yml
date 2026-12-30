@@ -58,8 +58,13 @@ jobs:
  
     - name: Checkout code  
       run: | 
-           git clone --depth 1 https://codeberg.org/polymorphicengine/haskell-doux
-           git clone --depth 1 https://codeberg.org/uzu/zwirn
+          for i in 1 2 3; do
+            git clone --depth 1 https://codeberg.org/polymorphicengine/haskell-doux
+            git clone --depth 1 https://codeberg.org/uzu/zwirn
+            sleep $((i * 10))
+          done
+          exit 1
+
 
     - name: If nightly release, checkout dev branch
       if: contains(inputs.tag || github.ref_name, 'nightly')
