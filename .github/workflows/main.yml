@@ -56,7 +56,8 @@ jobs:
           pkg-config libasound2-dev libjack-jackd2-dev libpipewire-0.3-dev libspa-0.2-dev \
           libsdl2-dev libgl-dev \
  
-    - name: Checkout code  
+    - name: Checkout code 
+      shell: bash
       run: | 
           for i in 1 2 3; do
             git clone --depth 1 https://codeberg.org/polymorphicengine/haskell-doux
