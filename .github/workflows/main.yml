@@ -59,12 +59,8 @@ jobs:
     - name: Checkout code 
       shell: bash
       run: | 
-          for i in 1 2 3; do
-            git clone --depth 1 https://codeberg.org/polymorphicengine/haskell-doux
-            git clone --depth 1 https://codeberg.org/uzu/zwirn
-            sleep $((i * 10))
-          done
-          exit 1
+           git clone --depth 1 https://codeberg.org/polymorphicengine/haskell-doux
+           git clone --depth 1 https://codeberg.org/uzu/zwirn
 
 
     - name: If nightly release, checkout dev branch
