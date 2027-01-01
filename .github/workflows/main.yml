@@ -303,6 +303,10 @@ jobs:
         ver="${{ inputs.tag || github.ref_name }}"
         ver="${ver%-nightly}"
 
+        sdl_lib="$(pkg-config --variable=libdir sdl2)"
+        echo "SDL2 libdir: $sdl_lib"
+        ls "$sdl_lib" | grep -i sdl2
+
         app="stage/Zwirnmill.app"
         mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks"
         mv "build/${{ matrix.name }}" "$app/Contents/MacOS/zwirnmill"
@@ -327,7 +331,8 @@ jobs:
         dylibbundler -od -b \
           -x "$app/Contents/MacOS/zwirnmill" \
           -d "$app/Contents/Frameworks" \
-          -p "@executable_path/../Frameworks"
+          -p "@executable_path/../Frameworks" \
+          -s "$sdl_lib" < /dev/null
 
         # install_name_tool invalidates signatures, and arm64 requires one
         codesign --force --deep --sign - "$app"
