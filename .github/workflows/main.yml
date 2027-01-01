@@ -59,8 +59,14 @@ jobs:
     - name: Checkout code 
       shell: bash
       run: | 
-           git clone --depth 1 https://codeberg.org/polymorphicengine/haskell-doux
-           git clone --depth 1 https://codeberg.org/uzu/zwirn
+           curl -fL --retry 5 -o haskell-doux.tar.gz https://codeberg.org/polymorphicengine/haskell-doux/archive/main.tar.gz
+           curl -fL --retry 5 -o zwirn.tar.gz https://codeberg.org/uzu/zwirn/archive/main.tar.gz
+           mkdir -p haskell-doux
+           mkdir -p zwirn
+           tar -xzf zwirn.tar.gz -C zwirn --strip-components=1
+           tar -xzf zwirn.tar.gz -C haskell-doux --strip-components=1
+           # git clone --depth 1 https://codeberg.org/polymorphicengine/haskell-doux
+           # git clone --depth 1 https://codeberg.org/uzu/zwirn
 
 
     - name: If nightly release, checkout dev branch
