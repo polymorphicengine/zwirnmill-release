@@ -58,9 +58,11 @@ jobs:
  
     - name: Checkout code 
       shell: bash
+      env:
+       BRANCH: ${{ contains(inputs.tag || github.ref_name, 'nightly') && 'dev' || 'main' }}
       run: | 
            curl -fL --retry 5 -o haskell-doux.tar.gz https://codeberg.org/polymorphicengine/haskell-doux/archive/main.tar.gz
-           curl -fL --retry 5 -o zwirn.tar.gz https://codeberg.org/uzu/zwirn/archive/main.tar.gz
+           curl -fL --retry 5 -o zwirn.tar.gz "https://codeberg.org/uzu/zwirn/archive/${BRANCH}.tar.gz"
            mkdir -p haskell-doux
            mkdir -p zwirn
            tar -xzf zwirn.tar.gz -C zwirn --strip-components=1
@@ -69,12 +71,12 @@ jobs:
            # git clone --depth 1 https://codeberg.org/uzu/zwirn
 
 
-    - name: If nightly release, checkout dev branch
-      if: contains(inputs.tag || github.ref_name, 'nightly')
-      run: |
-        cd zwirn
-        git fetch origin dev
-        git checkout -B dev origin/dev
+    # - name: If nightly release, checkout dev branch
+    #   if: contains(inputs.tag || github.ref_name, 'nightly')
+    #   run: |
+    #     cd zwirn
+    #     git fetch origin dev
+    #     git checkout -B dev origin/dev
 
     - name: Set up Rust
       uses: dtolnay/rust-toolchain@stable
